@@ -24,6 +24,26 @@ public class TransactionService {
         return transactionRepository.save(t);
     }
 
+    public Transaction update(Long id, TransactionDto dto) {
+        Transaction t = transactionRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Transaction not found"));
+
+        t.setName(dto.getName());
+        t.setAmount(dto.getAmount());
+        t.setCategory(dto.getCategory());
+        t.setDate(dto.getDate());
+
+        return transactionRepository.save(t);
+    }
+
+    public void delete(Long id) {
+        if (!transactionRepository.existsById(id)) {
+            throw new RuntimeException("Transaction not found");
+        }
+        transactionRepository.deleteById(id);
+    }
+
+
     public List<Transaction> getAll() {
         return transactionRepository.findAll();
     }

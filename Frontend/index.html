@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanceTracker - Zarządzanie Finansami</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                </svg>
+                <span>FinanceTracker</span>
+            </div>
+            
+            <nav class="nav">
+                <a href="#" class="nav-item active" data-section="dashboard">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="9"/>
+                        <rect x="14" y="3" width="7" height="5"/>
+                        <rect x="14" y="12" width="7" height="9"/>
+                        <rect x="3" y="16" width="7" height="5"/>
+                    </svg>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-section="transactions">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                    </svg>
+                    <span>Transakcje</span>
+                </a>
+                <a href="#" class="nav-item" data-section="goals">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <circle cx="12" cy="12" r="6"/>
+                        <circle cx="12" cy="12" r="2"/>
+                    </svg>
+                    <span>Cele</span>
+                </a>
+                <a href="#" class="nav-item" data-section="stats">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 20V10M12 20V4M6 20v-6"/>
+                    </svg>
+                    <span>Statystyki</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="api-status" id="apiStatus">
+                    <span class="status-dot"></span>
+                    <span>API Status</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="section active">
+                <header class="section-header">
+                    <h1>Dashboard</h1>
+                    <div class="date-picker">
+                        <select id="dashboardYear"></select>
+                        <select id="dashboardMonth">
+                            <option value="1">Styczeń</option>
+                            <option value="2">Luty</option>
+                            <option value="3">Marzec</option>
+                            <option value="4">Kwiecień</option>
+                            <option value="5">Maj</option>
+                            <option value="6">Czerwiec</option>
+                            <option value="7">Lipiec</option>
+                            <option value="8">Sierpień</option>
+                            <option value="9">Wrzesień</option>
+                            <option value="10">Październik</option>
+                            <option value="11">Listopad</option>
+                            <option value="12">Grudzień</option>
+                        </select>
+                    </div>
+                </header>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon income">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 19V5M5 12l7-7 7 7"/>
+                            </svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Wydatki miesięczne</span>
+                            <span class="stat-value" id="monthlyExpenses">0.00 zł</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon goals">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <circle cx="12" cy="12" r="6"/>
+                                <circle cx="12" cy="12" r="2"/>
+                            </svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Aktywne cele</span>
+                            <span class="stat-value" id="activeGoals">0</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon transactions">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 12H3M21 6H3M21 18H3"/>
+                            </svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Transakcje</span>
+                            <span class="stat-value" id="totalTransactions">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="card category-chart-card">
+                        <h3>Wydatki per kategoria</h3>
+                        <div class="category-chart" id="categoryChart"></div>
+                    </div>
+                    <div class="card recent-transactions-card">
+                        <h3>Ostatnie transakcje</h3>
+                        <div class="recent-list" id="recentTransactions"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Transactions Section -->
+            <section id="transactions" class="section">
+                <header class="section-header">
+                    <h1>Transakcje</h1>
+                    <button class="btn btn-primary" onclick="openTransactionModal()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 5v14M5 12h14"/>
+                        </svg>
+                        Dodaj transakcję
+                    </button>
+                </header>
+
+                <div class="card">
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Opis</th>
+                                    <th>Kategoria</th>
+                                    <th>Kwota</th>
+                                    <th>Akcje</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionsTable"></tbody>
+                        </table>
+                    </div>
+                    <div class="empty-state" id="transactionsEmpty">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        </svg>
+                        <p>Brak transakcji</p>
+                        <span>Dodaj pierwszą transakcję, aby zacząć śledzić wydatki</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Goals Section -->
+            <section id="goals" class="section">
+                <header class="section-header">
+                    <h1>Cele oszczędnościowe</h1>
+                    <button class="btn btn-primary" onclick="openGoalModal()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 5v14M5 12h14"/>
+                        </svg>
+                        Dodaj cel
+                    </button>
+                </header>
+
+                <div class="goals-grid" id="goalsGrid"></div>
+                <div class="empty-state" id="goalsEmpty">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <circle cx="12" cy="12" r="10"/>
+                        <circle cx="12" cy="12" r="6"/>
+                        <circle cx="12" cy="12" r="2"/>
+                    </svg>
+                    <p>Brak celów</p>
+                    <span>Ustaw cel oszczędnościowy i śledź swoje postępy</span>
+                </div>
+            </section>
+
+            <!-- Stats Section -->
+            <section id="stats" class="section">
+                <header class="section-header">
+                    <h1>Statystyki</h1>
+                    <div class="date-picker">
+                        <select id="statsYear"></select>
+                        <select id="statsMonth">
+                            <option value="1">Styczeń</option>
+                            <option value="2">Luty</option>
+                            <option value="3">Marzec</option>
+                            <option value="4">Kwiecień</option>
+                            <option value="5">Maj</option>
+                            <option value="6">Czerwiec</option>
+                            <option value="7">Lipiec</option>
+                            <option value="8">Sierpień</option>
+                            <option value="9">Wrzesień</option>
+                            <option value="10">Październik</option>
+                            <option value="11">Listopad</option>
+                            <option value="12">Grudzień</option>
+                        </select>
+                        <button class="btn btn-secondary" onclick="loadStats()">Pokaż</button>
+                    </div>
+                </header>
+
+                <div class="stats-overview">
+                    <div class="card stat-highlight">
+                        <h3>Suma wydatków</h3>
+                        <div class="big-number" id="statsTotalExpenses">0.00 zł</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Wydatki według kategorii</h3>
+                    <div class="category-breakdown" id="categoryBreakdown"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Transaction Modal -->
+    <div class="modal" id="transactionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="transactionModalTitle">Dodaj transakcję</h2>
+                <button class="modal-close" onclick="closeTransactionModal()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 6L6 18M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <form id="transactionForm" onsubmit="saveTransaction(event)">
+                <input type="hidden" id="transactionId">
+                <div class="form-group">
+                    <label for="transactionDescription">Opis</label>
+                    <input type="text" id="transactionDescription" required placeholder="np. Zakupy spożywcze">
+                </div>
+                <div class="form-group">
+                    <label for="transactionAmount">Kwota (zł)</label>
+                    <input type="number" id="transactionAmount" step="0.01" required placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label for="transactionCategory">Kategoria</label>
+                    <select id="transactionCategory" required>
+                        <option value="">Wybierz kategorię</option>
+                        <option value="FOOD">Jedzenie</option>
+                        <option value="CLOTHES">Ubrania</option>
+                        <option value="SPORT">Sport</option>
+                        <option value="HEALTH">Zdrowie</option>
+                        <option value="SUBSCRIPTIONS">Subskrypcje</option>
+                        <option value="ENTERTAINMENT">Rozrywka</option>
+                        <option value="TRANSPORT">Transport</option>
+                        <option value="OTHER">Inne</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="transactionDate">Data</label>
+                    <input type="date" id="transactionDate" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeTransactionModal()">Anuluj</button>
+                    <button type="submit" class="btn btn-primary">Zapisz</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Goal Modal -->
+    <div class="modal" id="goalModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Dodaj cel</h2>
+                <button class="modal-close" onclick="closeGoalModal()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 6L6 18M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <form id="goalForm" onsubmit="saveGoal(event)">
+                <div class="form-group">
+                    <label for="goalName">Nazwa celu</label>
+                    <input type="text" id="goalName" required placeholder="np. Wakacje">
+                </div>
+                <div class="form-group">
+                    <label for="goalTarget">Kwota docelowa (zł)</label>
+                    <input type="number" id="goalTarget" step="0.01" required placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label for="goalCurrent">Aktualna kwota (zł)</label>
+                    <input type="number" id="goalCurrent" step="0.01" value="0" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                <label for="goalDeadline">Termin realizacji</label>
+                <input type="date" id="goalDeadline" required>
+            </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeGoalModal()">Anuluj</button>
+                    <button type="submit" class="btn btn-primary">Zapisz</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Payment Modal -->
+    <div class="modal" id="paymentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Dodaj wpłatę</h2>
+                <button class="modal-close" onclick="closePaymentModal()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 6L6 18M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <form id="paymentForm" onsubmit="addPayment(event)">
+                <input type="hidden" id="paymentGoalId">
+                <div class="form-group">
+                    <label for="paymentAmount">Kwota wpłaty (zł)</label>
+                    <input type="number" id="paymentAmount" step="0.01" required placeholder="0.00">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closePaymentModal()">Anuluj</button>
+                    <button type="submit" class="btn btn-primary">Dodaj wpłatę</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <span id="toastMessage"></span>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
